@@ -7,6 +7,40 @@ def get_tridiagonal_determinant(matrix: list[list[int]]) -> int:
     :raises Exception: если matrix не является такой матрицей
     :return: значение определителя
     """
+
+    if len(matrix) != len(matrix[0]):
+        raise Exception("Матрица не квадратная")
+
+    for i in range(len(matrix)):
+        for j in range(len(matrix[i])):
+            if abs(i - j) > 1 and matrix[i][j] != 0:
+                raise Exception("Матрица не трехдиагональная")
+
+    if len(matrix) == 0:
+        return 0
+    elif len(matrix) == 1:
+        return matrix[0][0]
+    elif len(matrix) == 2:
+        return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
+
+    k = len(matrix)
+    submatrix = []
+    subsubmatrix = [] # mda :/
+
+    for i in range(k - 1):
+        submatrix.append(matrix[i][:-1])
+
+    for i in range(k - 2):
+        subsubmatrix.append(matrix[i][:-2])
+
+    return (
+        matrix[k - 1][k - 1] *
+        get_tridiagonal_determinant(submatrix) -
+        matrix[k - 1][k - 2] *
+        matrix[k - 2][k - 1] *
+        get_tridiagonal_determinant(subsubmatrix)
+    )
+
     pass
 
 
