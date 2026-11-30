@@ -8,6 +8,14 @@ def fibonacci_rec(n: int) -> int:
     :param n: порядковый номер числа Фибоначчи
     :return: число Фибоначчи
     """
+
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+
+    return fibonacci_rec(n - 1) + fibonacci_rec(n - 2)
+
     pass
 
 
@@ -18,6 +26,19 @@ def fibonacci_iter(n: int) -> int:
     :param n: порядковый номер числа Фибоначчи
     :return: число Фибоначчи
     """
+
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+
+    numbers = [0, 1]
+
+    for i in range(2, n + 1):
+        numbers.append(numbers[i - 1] + numbers[i - 2])
+
+    return numbers[-1]
+
     pass
 
 
@@ -27,6 +48,23 @@ def fibonacci(n: int) -> int:
     :param n: порядковый номер числа Фибоначчи
     :return: число Фибоначчи
     """
+
+    if n == 0:
+        return 0
+    elif n == 1:
+        return 1
+
+    fib_1 = 1
+    fib_2 = 0
+    buffer = 0
+
+    for i in range(2, n + 1):
+        buffer = fib_1
+        fib_1 = fib_1 + fib_2
+        fib_2 = buffer
+
+    return fib_1
+
     pass
 
 
