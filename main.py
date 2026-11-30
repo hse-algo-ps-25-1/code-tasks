@@ -14,6 +14,27 @@ def generate_strings(length: int) -> list[str]:
     :raise ValueError: если length меньше единицы
     :return: список строк
     """
+
+    if not isinstance(length, int):
+        raise TypeError(LENGTH_NOT_INT)
+    if length < 1:
+        raise ValueError(LENGTH_NOT_POS)
+
+    result = []
+
+    def generate(current: str, length: int):
+        if len(current) == length:
+            result.append(current)
+            return
+        if len(current) == 0 or current[-1] == "1":
+            generate(current + "0", length)
+            generate(current + "1", length)
+        else:
+            generate(current + "1", length)
+
+    generate("", length)
+    return result
+
     pass
 
 
@@ -26,6 +47,26 @@ def binomial_coefficient_iter(n: int, k: int) -> int:
     :raise ValueError: если n или k отрицательные либо n меньше k
     :return: значение биномиального коэффициента
     """
+
+    if not isinstance(n, int):
+        raise TypeError(NOT_INT_VALUE_TEMPL.format("n"))
+    elif not isinstance(k, int):
+        raise TypeError(NOT_INT_VALUE_TEMPL.format("k"))
+    if n < 0:
+        raise ValueError(NEGATIVE_VALUE_TEMPL.format("n"))
+    elif k < 0:
+        raise ValueError(NEGATIVE_VALUE_TEMPL.format("k"))
+    if n < k:
+        raise ValueError(N_LESS_THAN_K_ERROR_MSG)
+
+    result = 1
+
+    for i in range(k):
+        result = result * (n - i)
+        result = result // (i + 1)
+
+    return result
+
     pass
 
 
@@ -39,6 +80,26 @@ def binomial_coefficient_rec(n: int, k: int) -> int:
     :raise ValueError: если n или k отрицательные либо n меньше k
     :return: значение биномиального коэффициента
     """
+
+    if not isinstance(n, int):
+        raise TypeError(NOT_INT_VALUE_TEMPL.format("n"))
+    elif not isinstance(k, int):
+        raise TypeError(NOT_INT_VALUE_TEMPL.format("k"))
+    if n < 0:
+        raise ValueError(NEGATIVE_VALUE_TEMPL.format("n"))
+    elif k < 0:
+        raise ValueError(NEGATIVE_VALUE_TEMPL.format("k"))
+    if n < k:
+        raise ValueError(N_LESS_THAN_K_ERROR_MSG)
+
+    if k == 0 or k == n:
+        return 1
+
+    return (
+        binomial_coefficient_rec(n - 1, k - 1) +
+        binomial_coefficient_rec(n - 1, k)
+    )
+
     pass
 
 
