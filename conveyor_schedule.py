@@ -1,9 +1,6 @@
 from abstract_schedule import AbstractSchedule
-from errors import (
-    ScheduleArgumentError,
-    ErrorMessages,
-    ErrorTemplates,
-)
+from errors import ErrorMessages, ErrorTemplates, ScheduleArgumentError
+from schedule_item import ScheduleItem
 from staged_task import StagedTask
 
 
@@ -55,13 +52,94 @@ class ConveyorSchedule(AbstractSchedule):
     def __fill_schedule(self, tasks: list[StagedTask]) -> None:
         """Процедура составляет расписание из элементов ScheduleItem для каждого
         исполнителя, согласно алгоритму Джонсона."""
+
+        first_list = []
+        second_list = []
+
+        buffer = 0
+
+        for i in range(len(tasks)):
+            first_list.append(
+                ScheduleItem(
+                    tasks[i],
+                    buffer,
+                    tasks[i].stage_duration(0)
+                )
+            )
+            buffer += tasks[i].stage_duration(0)
+
+        second_list.append(ScheduleItem(None, 0, tasks[0].stage_duration(0)))
+        buffer = tasks[0].stage_duration(0)
+
+        for i in range(len(tasks)):
+            if buffer >= first_list[i].end:
+                second_list.append(
+                    ScheduleItem(
+                        tasks[i],
+                        buffer,
+                        tasks[i].stage_duration(1)
+                    )
+                )
+                buffer += tasks[i].stage_duration(1)
+            else:
+                second_list.append(
+                    ScheduleItem(
+                        None,
+                        buffer,
+                        first_list[i].end - buffer
+                    )
+                )
+                buffer = first_list[i].end
+                second_list.append(
+                    ScheduleItem(
+                        tasks[i],
+                        buffer,
+                        tasks[i].stage_duration(1)
+                    )
+                )
+                buffer += tasks[i].stage_duration(1)
+
+        if first_list[-1].end < second_list[-1].end:
+            first_list.append(
+                ScheduleItem(
+                    None,
+                    first_list[-1].end,
+                    second_list[-1].end - first_list[-1].end
+                )
+            )
+
+        self._executor_schedule[0] = first_list
+        self._executor_schedule[1] = second_list
         pass
 
     @staticmethod
     def __sort_tasks(tasks: list[StagedTask]) -> list[StagedTask]:
         """Возвращает отсортированный список задач для применения
         алгоритма Джонсона."""
-        pass
+
+        first_part = []
+        second_part = []
+        result = []
+
+        for i in range(len(tasks)):
+            if tasks[i].stage_duration(0) <= tasks[i].stage_duration(1):
+                first_part.append(tasks[i])
+            else:
+                second_part.append(tasks[i])
+
+        result.extend(sorted(
+            first_part,
+            key=lambda task: task.stage_duration(0)
+            )
+        )
+        result.extend(sorted(
+            second_part,
+            key=lambda task: task.stage_duration(1),
+            reverse=True
+            )
+        )
+
+        return result
 
     @staticmethod
     def __validate_params(tasks: list[StagedTask]) -> None:
